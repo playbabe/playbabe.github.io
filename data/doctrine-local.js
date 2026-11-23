@@ -22,23 +22,21 @@ window.doctrineLocalData = {
           "ru": [
             "fast_research",
             {
-              "air_dmg_1": "+10%"
+              "air_dmg_3": "+25%"
             }
           ]
         },
         {
           "unit": "Mechanized Infantry",
           "us": [
-            "highlight",
             {
               "hard_dmg": "+10%"
             },
             "reduce_terrain_penalty"
           ],
           "eu": [
-            "highlight",
             {
-              "air_dmg_1": "+10%"
+              "air_dmg_3": "+10%"
             },
             {
               "hp": "+15%"
@@ -47,7 +45,7 @@ window.doctrineLocalData = {
           "ru": [
             "highlight",
             {
-              "soft_dmg": "+10%"
+              "soft_dmg": "+25%"
             },
             {
               "speed": "+0.1"
@@ -115,7 +113,6 @@ window.doctrineLocalData = {
         {
           "unit": "Armored Fighting Vehicle",
           "us": [
-            "highlight",
             "fast_research",
             {
               "hard_dmg": "+15%"
@@ -396,6 +393,9 @@ window.doctrineLocalData = {
             "highlight",
             {
               "hp": "+10%"
+            },
+            {
+              "speed": "+1/Tier"
             }
           ],
           "eu": [
