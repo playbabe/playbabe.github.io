@@ -90,10 +90,10 @@ window.damageUnits = [
     { id: "air-stealth-bomber", sort_order: 59, name: "Stealth Bomber", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 1, officer: false, context: "Heavy" },
 
     // air / Officers & Veterans
-    { id: "air-fixed-wing-officer", sort_order: 60, name: "Fixed wing Officer", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 2, officer: true },
-    { id: "air-rotary-wing-officer", sort_order: 61, name: "Rotary wing Officer", category: "air", hp_type_icon: "assets/rotaly-wing-hp.svg", damage_weight: 3, officer: true },
+    { id: "air-fixed-wing-veteran", sort_order: 60, name: "Fixed wing Veteran", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 2, officer: true },
+    { id: "air-rotary-wing-veteran", sort_order: 61, name: "Rotary wing Veteran", category: "air", hp_type_icon: "assets/rotaly-wing-hp.svg", damage_weight: 3, officer: true },
     { id: "air-tom-skull-hanniker", sort_order: 62, name: "Tom 'Skull' Hanniker", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 3, officer: true },
-    { id: "air-rafael-jaguar-teixeira", sort_order: 63, name: "Rafael 'Jaguar' Teixeira", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 3, officer: true },
+    { id: "air-rafael-jaguar-teixeira", sort_order: 63, name: "Rafael 'Jaguar' Teixeira", category: "air", hp_type_icon: "assets/rotaly-wing-hp.svg", damage_weight: 3, officer: true },
     { id: "air-edward-reaper-harris", sort_order: 64, name: "Edward 'Reaper' Harris", category: "air", hp_type_icon: "assets/fixed-wing-hp.svg", damage_weight: 3, officer: true },
 
     // air / Seasons
@@ -114,8 +114,8 @@ window.damageUnits = [
     { id: "naval-missiles-submarine", sort_order: 75, name: "Missiles Submarine", category: "naval", hp_type_icon: "assets/submarine-hp.svg", damage_weight: 1, officer: false, context: "Submarine" },
 
     // naval / Officers & Veterans
-    { id: "naval-naval-officer", sort_order: 76, name: "Naval Officer", category: "naval", hp_type_icon: "assets/ship-hp.svg", damage_weight: 2, officer: true },
-    { id: "naval-submarine-commander", sort_order: 77, name: "Submarine Commander", category: "naval", hp_type_icon: "assets/submarine-hp.svg", damage_weight: 1, officer: true },
+    { id: "naval-naval-veteran", sort_order: 76, name: "Naval Veteran", category: "naval", hp_type_icon: "assets/ship-hp.svg", damage_weight: 2, officer: true },
+    { id: "naval-submarine-veteran", sort_order: 77, name: "Submarine Veteran", category: "naval", hp_type_icon: "assets/submarine-hp.svg", damage_weight: 1, officer: true },
     { id: "naval-don-iron-tide-wolf", sort_order: 78, name: "Don 'Iron Tide' Wolf", category: "naval", hp_type_icon: "assets/ship-hp.svg", damage_weight: 2, officer: true },
     { id: "naval-mathieu-kraken-renaud", sort_order: 79, name: "Mathieu 'Kraken' Renaud", category: "naval", hp_type_icon: "assets/submarine-hp.svg", damage_weight: 1, officer: true },
 
