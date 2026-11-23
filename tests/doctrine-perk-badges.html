@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctrine perk badge regression</title>
+</head>
+<body>
+    <p id="result" data-result="running">Checking doctrine perk badges…</p>
+    <iframe src="../doctrine-chart.html" title="Doctrine chart under test"></iframe>
+    <script>
+        (async () => {
+            const result = document.getElementById('result');
+            try {
+                const frame = document.querySelector('iframe');
+                if (frame.contentDocument?.readyState !== 'complete') {
+                    await new Promise((resolve, reject) => {
+                        frame.addEventListener('load', resolve, { once: true });
+                        frame.addEventListener('error', () => reject(new Error('Chart failed to load')), { once: true });
+                    });
+                }
+                const win = frame.contentWindow;
+                const deadline = Date.now() + 15000;
+                while (!win.document.getElementById('chart-status')?.hidden && Date.now() < deadline) {
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                if (!win.document.getElementById('chart-status')?.hidden) {
+                    throw new Error(win.document.getElementById('chart-status')?.textContent || 'Chart timed out');
+                }
+
+                const badges = [...win.document.querySelectorAll('.perk-template')];
+                const local = win.location.protocol === 'file:';
+                const definitions = local
+                    ? win.doctrineLocalData.perks
+                    : await (await win.fetch('data/perk-assets.json')).json();
+                const assets = local ? win.doctrineExportLocal.assets : null;
+                const measureRoot = win.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                measureRoot.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;overflow:hidden';
+                win.document.body.append(measureRoot);
+                const errors = [];
+                let reducedBadgeCount = 0;
+
+                for (const badge of badges) {
+                    const key = badge.dataset.perkKey;
+                    const iconWidth = Number(definitions[key].valueX);
+                    const source = local
+                        ? win.atob(assets[`assets/perks/${key}.svg`].split(',')[1])
+                        : await (await win.fetch(`assets/perks/${key}.svg`)).text();
+                    const parsed = new win.DOMParser().parseFromString(source, 'image/svg+xml');
+                    const sourceSvg = win.document.importNode(parsed.documentElement, true);
+                    measureRoot.append(sourceSvg);
+                    const fallback = badge.classList.contains('perk-template--fallback');
+                    const actualWidth = Number(badge.getAttribute('width'));
+                    if (fallback) {
+                        if (key === 'air_dmg_1') errors.push('air_dmg_1 unexpectedly uses the artwork fallback');
+                        if (actualWidth !== Number(definitions[key].width)) errors.push(`${key}: fallback should retain the original artwork width`);
+                        measureRoot.removeChild(sourceSvg);
+                        continue;
+                    }
+                    const sourceLabels = [...sourceSvg.children]
+                        .filter(element => element.localName === 'path')
+                        .filter(path => {
+                            const bounds = path.getBBox();
+                            return bounds.width > 0 && bounds.height > 0 && bounds.x + bounds.width > iconWidth + 1;
+                        });
+                    const topLabels = sourceLabels.filter(path => path.getBBox().y + path.getBBox().height <= 31.5);
+                    const bottomLabels = sourceLabels.filter(path => path.getBBox().y >= 31);
+                    const fixed = ['reduce_terrain_penalty', 'detect_5', 'earlier_airlift'].includes(key);
+                    const expectedLabels = fixed ? [...topLabels, ...bottomLabels] : topLabels;
+                    const sourceLabelPaths = new Set(expectedLabels.map(path => path.getAttribute('d')));
+                    if (!topLabels.length || (fixed && !bottomLabels.length)) errors.push(`${key}: could not identify required source label paths`);
+
+                    const drawnPaths = [...badge.querySelectorAll('.perk-label')]
+                        .filter(element => element.localName === 'path');
+                    if (drawnPaths.length !== expectedLabels.length || drawnPaths.some(path => !sourceLabelPaths.has(path.getAttribute('d')))) {
+                        errors.push(`${key}: a non-label source path is drawn as text`);
+                    }
+
+                    const iconHref = badge.querySelector('svg image')?.getAttribute('href');
+                    const removedSourcePaths = new Set([...topLabels, ...bottomLabels]);
+                    const expectedIconPaths = [...sourceSvg.children]
+                        .filter(element => element.localName === 'path' && !removedSourcePaths.has(element))
+                        .map(path => path.getAttribute('d'));
+                    if (!iconHref?.startsWith('data:image/svg+xml;charset=utf-8,')) {
+                        errors.push(`${key}: cropped icon does not use sanitized source artwork`);
+                    } else {
+                        const iconSource = decodeURIComponent(iconHref.slice('data:image/svg+xml;charset=utf-8,'.length));
+                        const iconSvg = new win.DOMParser().parseFromString(iconSource, 'image/svg+xml');
+                        const iconPaths = [...iconSvg.documentElement.children]
+                            .filter(element => element.localName === 'path')
+                            .map(path => path.getAttribute('d'));
+                        if (iconPaths.length !== expectedIconPaths.length || iconPaths.some((path, index) => path !== expectedIconPaths[index])) {
+                            errors.push(`${key}: original label paths remain in the cropped icon`);
+                        }
+                    }
+
+                    const labelBounds = [...badge.querySelectorAll('.perk-label')].map(label => label.getBBox());
+                    const widestLabel = Math.max(...labelBounds.map(bounds => bounds.width));
+                    const expectedWidth = Math.ceil(iconWidth + widestLabel + 16);
+                    if (actualWidth !== expectedWidth) errors.push(`${key}: expected width ${expectedWidth}, found ${actualWidth}`);
+                    if (win.getComputedStyle(badge).flexShrink !== '1') errors.push(`${key}: badge is not configured to shrink to fit its cell`);
+                    if (actualWidth < Number(definitions[key].width)) reducedBadgeCount++;
+                    measureRoot.removeChild(sourceSvg);
+                }
+                measureRoot.remove();
+
+                const shrinkSamples = badges
+                    .filter(badge => !badge.classList.contains('perk-template--fallback'))
+                    .sort((a, b) => Number(b.getAttribute('width')) - Number(a.getAttribute('width')))
+                    .slice(0, 2);
+                if (shrinkSamples.length === 2) {
+                    const intrinsicWidth = shrinkSamples.reduce((sum, badge) => sum + Number(badge.getAttribute('width')), 0);
+                    const availableWidth = intrinsicWidth * 0.65;
+                    const shrinkList = win.document.createElement('div');
+                    shrinkList.className = 'perk-list';
+                    shrinkList.style.cssText = `position:fixed;left:-10000px;top:0;width:${availableWidth}px;visibility:hidden;overflow:hidden`;
+                    const shrinkBadges = shrinkSamples.map(badge => badge.cloneNode(true));
+                    shrinkBadges.forEach(badge => shrinkList.append(badge));
+                    win.document.body.append(shrinkList);
+                    const renderedWidth = shrinkBadges.reduce((sum, badge) => sum + badge.getBoundingClientRect().width, 0);
+                    if (renderedWidth > availableWidth + 1 || !shrinkBadges.some((badge, index) => badge.getBoundingClientRect().width < Number(shrinkSamples[index].getAttribute('width')) - 1)) {
+                        errors.push('Perk badges do not shrink inside a constrained cell');
+                    }
+                    shrinkList.remove();
+                } else {
+                    errors.push('At least two standard perk badges are required to test flex shrinking');
+                }
+                if (!badges.length) errors.push('No perk badges were rendered');
+                if (!reducedBadgeCount) errors.push('No badge was narrower than its artwork template');
+                if (errors.length) throw new Error(errors.slice(0, 12).join('; '));
+                result.dataset.result = 'passed';
+                result.textContent = `Passed: ${badges.length} perk badges; all labels and dynamic widths match.`;
+            } catch (error) {
+                result.dataset.result = 'failed';
+                result.textContent = `Failed: ${error.message}`;
+            }
+        })();
+    </script>
+</body>
+</html>

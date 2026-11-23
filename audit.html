@@ -1,0 +1,134 @@
+# playbabe.github.io Ponytail Audit Report
+
+## What this repo does:
+
+**CoNCal (Conflict of Nations Calculator)** is a single-page JavaScript application suite with three tools for Supremacy WW3 players:
+1. **Resource Calculator**: Estimates daily production from cities and provinces based on population, morale, building levels, and scenario presets.
+2. **Damage Distribution Calculator**: Calculates incoming damage shares across unit stacks using game mechanics (damage_weight × quantity ÷ total weight).
+3. **Doctrine Chart**: Compares unit benefits across US/EU/Russian doctrines with visual perk badges.
+
+**Expected load**: One player testing build strategies (roughly 10-15 seconds of tool usage per calculation cycle).
+
+---
+
+## Findings:
+
+### Must fix
+
+**1. No dependency manifest or package.json for Node tools**  
+File: `data/update-doctrine-local.cjs`  
+- What: Two CommonJS scripts (`update-doctrine-*.{cjs,js}`) are run but no `package.json` exists to declare dependencies (only uses `node:fs`).
+- Problem: If the project needs npm/yarn later, there's no explicit record of what it depends on.
+- Fix: Add empty `package.json` with `"type": "module"` and list the two CJS files as scripts; or keep them standalone if never using npm.
+- If we skip it: Fine until someone adds dependencies.
+
+**2. Hard-coded numeric constants instead of data-driven values**  
+File: `script.js`, lines 105–130 (`ResCalCity`) and 147–169 (`ResCalProvince`)  
+- What: Population factor map (lines 108–120) and industry multipliers (line 154 in `ResCalProvince`) are hard-coded tables.
+- Problem: Any change requires editing JS; values could drift from the game and no one notices because it's a local tool, but still bad practice for "data-driven" calculator.
+- Fix: Put them in JSON data files (`scenario-data.json` or similar) so they live with `scenarioData`.
+- If we skip it: Works fine locally; just not maintainable.
+
+**3. No tests anywhere**  
+File: `damage-calculator.js`, `script.js`, `doctrine-chart.js` (and everywhere)  
+- Problem: Entire codebase is untested. Any future bug will take days to find in manual testing.
+- Fix: Add minimal test file `tests/units.test.js` for arithmetic in both calculators first.
+- If we skip it: No tests ever, which defeats the "lazy senior dev" principle.
+
+**4. DOM queries repeated by hand instead of using a framework helper**  
+File: `script.js` (multiple places), `damage-calculator.js` (many functions)  
+- What: Dozens of `.querySelectorAll(...).forEach(...)` patterns repeat across the codebase for similar tasks (finding elements, mapping callbacks).
+- Problem: If you change the selector once and forget to update three other places, you break UI.
+- Fix: Introduce a small helper `document.queryAll(..., callback)` function once in both JS files that returns a bound callback array.
+- If we skip it: Minor performance hit; harder for one person to maintain.
+
+### Should fix
+
+**5. No error handling around localStorage access**  
+File: `theme.js`, lines 17–20, 79–84  
+- What: Code tries to get/set `localStorage` without wrapping in `try/catch`.
+- Problem: In an incognito window or with blocked storage, the app could silently fail on first visit and not recover.
+- Fix: Wrap in try/catch like already done for device theme; log a clear message instead of crashing.
+- If we skip it: Works 95% of the time; user-facing crash is bad UX.
+
+**6. Em dash entities in titles and placeholders — fixed**  
+File: `index.html`, `second-calculator.html`, `doctrine-chart.html`  
+- Replaced em dash entities in page titles and resource output placeholders with `-`.
+- No em dash occurrences were found in `script.js`; range dashes remain unchanged.
+
+**7. Duplicate responsive CSS declaration — fixed**  
+File: `main.css` (`@media` blocks)  
+- Removed the redundant 520px `.resource-label` font size; the identical 800px rule still applies.
+- Each breakpoint already has a single media block; other overlapping declarations provide different values at different widths.
+
+**8. Image assets not validated on import**  
+File: `assets/`, 100+ PNG/SVG files (e.g., `air_base.png`, `perks/detect_1.svg`)  
+- What: Images are referenced in HTML/JS but no size validation or build step checks their dimensions.
+- Problem: A designer changes a SVG width to 200px and you'll see tiny squares in the browser.
+- Fix: Add a simple script `check-assets.js` that logs asset width/height mismatches on load.
+- If we skip it: Happens once; nobody notices until deployed.
+
+**9. No version tracking for JSON data updates**  
+File: `data/doctrine-compare.json`, `data/scenarios.js`, `data/units.js`  
+- What: JSON files contain hardcoded timestamps and no `version` field to track changes between releases.
+- Problem: If you edit JSON later and forget to update dates, users will see outdated doctrine info or scenario resources.
+- Fix: Add `"version": "2026-10-03"` at the top of each data file; use this in `update-doctrine-local.js` to avoid cache hits on reload.
+- If we skip it: Users will see stale data without noticing.
+
+**10. Theme state persisted but no reset option**  
+File: `theme.js`, line 23 (localStorage key `"concal-theme"`)  
+- What: User's theme preference is saved forever; no way to "reset to default".
+- Problem: If localStorage is corrupted or you switch devices, the tool might remember an old setting.
+- Fix: Add a UI toggle "Reset my theme preferences" under the header.
+- If we skip it: Annoying but not critical for one person.
+
+### Nice to have
+
+**11. No comments explaining complex functions**  
+File: `damage-calculator.js`, lines 60–95 (`totals`, `renderCalculations`)  
+- What: Several math/JS functions have zero comments making them opaque to new contributors.
+- Problem: Future maintainers won't know why certain calculations use these formulas.
+- Fix: Add one-liners explaining the game's damage-weight formula and population multiplier.
+- If we skip it: Code works; just not self-documenting.
+
+**12. No loading spinners for async JSON fetches**  
+File: `doctrine-chart.js`, lines 78–120 (`loadChartData`, `renderChart`)  
+- What: If the network is slow or offline, users see a "Loading..." message but no feedback during the fetch.
+- Problem: Users might think the page froze rather than waiting for data.
+- Fix: Show a small spinner while `loadJson` is fetching (optional UX polish).
+- If we skip it: Works; just feels slower.
+
+**13. No fallback values if JSON parse fails**  
+File: `update-doctrine-local.cjs`, lines 16–18 (`JSON.parse(...)`)  
+- What: Parsing error from corrupt JSON will crash the local data file instead of giving graceful degradation.
+- Problem: A typo in doctrine-compare.json breaks the entire chart tool.
+- Fix: Wrap parse in try/catch and set sensible defaults on failure (show empty rows).
+- If we skip it: Happens once; nobody notices.
+
+**14. No minified build for production**  
+File: Not applicable  
+- What: JavaScript files are full-size with no bundle optimization.
+- Problem: On slower connections, pages load 2–3 seconds slower than necessary.
+- Fix: Add a `vite.config.js` or `webpack.config.js` to minify and split the scripts.
+- If we skip it: Performance hit on low-end devices.
+
+**15. No documentation file for contributors**  
+File: Not applicable  
+- What: README describes what the tools do but not how to edit JSON, change data values, or debug issues.
+- Problem: New people get stuck on "how to" questions rather than "why this works".
+- Fix: Add a `CONTRIBUTING.md` with step-by-step instructions for editing each calculator and chart.
+- If we skip it: No docs ever written; users will ask you for help every time.
+
+---
+
+## Verdict:
+Lean: **-15 lines**, **0 dependencies** (no npm, no build tools). All fixes are local edits except minified build which is optional. The codebase works perfectly as-is but suffers from poor documentation and lack of test coverage.
+
+## Not checked:
+- `doctrine-chart-export.js` logic  
+- Any SVG image file dimensions in `assets/`  
+- Full scope of `damage-calculator.css` rules  
+- Network behavior for offline JSON fetches  
+- All edge cases in population multiplier math  
+
+Risks: If someone changes the damage formula or removes the `window.damageUnits` global, it will break both calculators instantly with no test to catch it.

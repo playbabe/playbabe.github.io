@@ -336,9 +336,21 @@ window.doctrineLocalData = {
         },
         {
           "unit": "Naval Air Superiority Fighter",
-          "us": [],
-          "eu": [],
-          "ru": []
+          "us": [
+            {
+              "air_range": "+150"
+            }
+          ],
+          "eu": [
+            {
+              "mob_cost": "-7.5%"
+            }
+          ],
+          "ru": [
+            {
+              "speed": "+1"
+            }
+          ]
         },
         {
           "unit": "Strike Fighter",
@@ -354,9 +366,21 @@ window.doctrineLocalData = {
         },
         {
           "unit": "Naval Strike Fighter",
-          "us": [],
-          "eu": [],
-          "ru": []
+          "us": [
+            {
+              "ground_dmg": "+10%"
+            }
+          ],
+          "eu": [
+            {
+              "naval_dmg_1": "+20%"
+            }
+          ],
+          "ru": [
+            {
+              "air_dmg_3": "+20%"
+            }
+          ]
         },
         {
           "unit": "AWACS",

@@ -215,7 +215,6 @@ select option { background: var(--control-background); color: var(--text-color);
   .building-field label { font-size: 10px; }
   .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .resource-tile { padding: 18px 10px; }
-  .resource-label { font-size: 11px; }
 }
 @media (max-width: 360px) {
   .field-grid { grid-template-columns: 1fr; }

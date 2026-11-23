@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Calculate city and province resource production in Conflict of Nations. Compare scenarios, morale, population, and building levels.">
-    <title>CoNCal &mdash; Conflict of Nations Calculator</title>
+    <title>CoNCal - Conflict of Nations Calculator</title>
     <script src="theme.js"></script>
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="main.css">
@@ -103,32 +103,32 @@
                         <div class="resource-tile">
                             <img src="assets/supply.png" width="40" height="40" alt="">
                             <span class="resource-label">Supplies</span>
-                            <output id="rsoutput-supply">&mdash;</output>
+                            <output id="rsoutput-supply">-</output>
                         </div>
                         <div class="resource-tile">
                             <img src="assets/component.png" width="40" height="40" alt="">
                             <span class="resource-label">Components</span>
-                            <output id="rsoutput-component">&mdash;</output>
+                            <output id="rsoutput-component">-</output>
                         </div>
                         <div class="resource-tile">
                             <img src="assets/fuel.png" width="40" height="40" alt="">
                             <span class="resource-label">Fuel</span>
-                            <output id="rsoutput-fuel">&mdash;</output>
+                            <output id="rsoutput-fuel">-</output>
                         </div>
                         <div class="resource-tile">
                             <img src="assets/electronic.png" width="40" height="40" alt="">
                             <span class="resource-label">Electronics</span>
-                            <output id="rsoutput-electronic">&mdash;</output>
+                            <output id="rsoutput-electronic">-</output>
                         </div>
                         <div class="resource-tile">
                             <img src="assets/rare_material.png" width="40" height="40" alt="">
                             <span class="resource-label">Rare materials</span>
-                            <output id="rsoutput-rare_material">&mdash;</output>
+                            <output id="rsoutput-rare_material">-</output>
                         </div>
                         <div class="resource-tile">
                             <img src="assets/money.png" width="40" height="40" alt="">
                             <span class="resource-label">Money</span>
-                            <output id="rsoutput-money">&mdash;</output>
+                            <output id="rsoutput-money">-</output>
                         </div>
                     </div>
                     <p class="results-note">Results update as you change your inputs.</p>
@@ -150,7 +150,7 @@
                         </div>
                         <details class="field-help"><summary>About production modifiers</summary><p id="province-multiplier-help">Some provinces use a modifier of 0.75, 1.33, 0.67, or 0.50. Use the value that matches your province, or leave it at 1.</p></details>
                     </fieldset>
-                    <div class="money-summary"><img src="assets/money.png" width="36" height="36" alt=""><div><span>Daily money</span><output id="rsoutput-money-p">&mdash;</output></div><span class="field-hint">units / day</span></div>
+                    <div class="money-summary"><img src="assets/money.png" width="36" height="36" alt=""><div><span>Daily money</span><output id="rsoutput-money-p">-</output></div><span class="field-hint">units / day</span></div>
                     <p class="field-note">Local industry affects resources; money stays the same across levels.</p>
                 </div>
                 <div class="results-panel province-results" role="region" aria-labelledby="province-results-heading">
@@ -169,35 +169,35 @@
                             <tbody>
                             <tr>
                                 <th scope="row">No industry</th>
-                                <td><output id="rsoutput-supply-p-0">&mdash;</output></td>
-                                <td><output id="rsoutput-component-p-0">&mdash;</output></td>
-                                <td><output id="rsoutput-fuel-p-0">&mdash;</output></td>
-                                <td><output id="rsoutput-electronic-p-0">&mdash;</output></td>
-                                <td><output id="rsoutput-rare_material-p-0">&mdash;</output></td>
+                                <td><output id="rsoutput-supply-p-0">-</output></td>
+                                <td><output id="rsoutput-component-p-0">-</output></td>
+                                <td><output id="rsoutput-fuel-p-0">-</output></td>
+                                <td><output id="rsoutput-electronic-p-0">-</output></td>
+                                <td><output id="rsoutput-rare_material-p-0">-</output></td>
                             </tr>
                             <tr>
                                 <th scope="row">Level 1</th>
-                                <td><output id="rsoutput-supply-p-1">&mdash;</output></td>
-                                <td><output id="rsoutput-component-p-1">&mdash;</output></td>
-                                <td><output id="rsoutput-fuel-p-1">&mdash;</output></td>
-                                <td><output id="rsoutput-electronic-p-1">&mdash;</output></td>
-                                <td><output id="rsoutput-rare_material-p-1">&mdash;</output></td>
+                                <td><output id="rsoutput-supply-p-1">-</output></td>
+                                <td><output id="rsoutput-component-p-1">-</output></td>
+                                <td><output id="rsoutput-fuel-p-1">-</output></td>
+                                <td><output id="rsoutput-electronic-p-1">-</output></td>
+                                <td><output id="rsoutput-rare_material-p-1">-</output></td>
                             </tr>
                             <tr>
                                 <th scope="row">Level 2</th>
-                                <td><output id="rsoutput-supply-p-2">&mdash;</output></td>
-                                <td><output id="rsoutput-component-p-2">&mdash;</output></td>
-                                <td><output id="rsoutput-fuel-p-2">&mdash;</output></td>
-                                <td><output id="rsoutput-electronic-p-2">&mdash;</output></td>
-                                <td><output id="rsoutput-rare_material-p-2">&mdash;</output></td>
+                                <td><output id="rsoutput-supply-p-2">-</output></td>
+                                <td><output id="rsoutput-component-p-2">-</output></td>
+                                <td><output id="rsoutput-fuel-p-2">-</output></td>
+                                <td><output id="rsoutput-electronic-p-2">-</output></td>
+                                <td><output id="rsoutput-rare_material-p-2">-</output></td>
                             </tr>
                             <tr>
                                 <th scope="row">Level 3</th>
-                                <td><output id="rsoutput-supply-p-3">&mdash;</output></td>
-                                <td><output id="rsoutput-component-p-3">&mdash;</output></td>
-                                <td><output id="rsoutput-fuel-p-3">&mdash;</output></td>
-                                <td><output id="rsoutput-electronic-p-3">&mdash;</output></td>
-                                <td><output id="rsoutput-rare_material-p-3">&mdash;</output></td>
+                                <td><output id="rsoutput-supply-p-3">-</output></td>
+                                <td><output id="rsoutput-component-p-3">-</output></td>
+                                <td><output id="rsoutput-fuel-p-3">-</output></td>
+                                <td><output id="rsoutput-electronic-p-3">-</output></td>
+                                <td><output id="rsoutput-rare_material-p-3">-</output></td>
                             </tr>
                             </tbody>
                         </table>
