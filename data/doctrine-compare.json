@@ -91,7 +91,7 @@
         "unit": "Helicopter Gunship",
         "us": [{"research_cost_time":"-20%"},{"detect_4":"+10"}],
         "eu": ["highlight",{"soft_dmg":"+10%"},{"mob_time":"-15%"}],
-        "ru": []
+        "ru": [{ "hard_dmg": "+50%" },{ "hp": "+15%" }]
       },
       {
         "unit": "Attack Helicopter",
